@@ -262,14 +262,14 @@ function pantallaConectar(){
   <div style="display:flex;gap:8px"><input type="text" id="cod" autocomplete="off" style="flex:1"><button id="c2">Conectar</button></div>
   <p id="ce" class="err"></p></div>`;
   $('#bDb').classList.add('hide');
-  let ver=null;
-  $('#c1').onclick=async()=>{ver=verificador();const ch=b64url(await sha(new TextEncoder().encode(ver)));
+  let ver=null;try{ver=LS.getItem('hl_ver')||null;}catch(e){}
+  $('#c1').onclick=async()=>{ver=verificador();try{LS.setItem('hl_ver',ver);}catch(e){}const ch=b64url(await sha(new TextEncoder().encode(ver)));
     window.open('https://www.dropbox.com/oauth2/authorize?client_id='+APPKEY+'&response_type=code&code_challenge='+ch+'&code_challenge_method=S256&token_access_type=offline','_blank');$('#cod').focus();};
   $('#c2').onclick=async()=>{
     if(!ver){$('#ce').textContent='Primero pulsa el botón 1.';return;}
     if(!$('#cod').value.trim()){$('#ce').textContent='Pega el código.';return;}
     $('#ce').textContent='Conectando…';
-    try{await conectar($('#cod').value,ver);pintar();}catch(e){$('#ce').textContent='No se pudo conectar: '+e.message;}
+    try{await conectar($('#cod').value,ver);try{LS.removeItem('hl_ver');}catch(e){}pintar();}catch(e){$('#ce').textContent='No se pudo conectar: '+e.message;}
   };
 }
 async function pantallaPerfiles(){
